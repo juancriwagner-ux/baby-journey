@@ -8,14 +8,14 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Search, Camera, LogIn, LogOut, X } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 
-const LoginPage = ({ onLogin }) => {
+const LoginPage = ({ onLogin }: { onLogin: (user: any) => void }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [isRegistering, setIsRegistering] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError('');
@@ -61,8 +61,8 @@ const LoginPage = ({ onLogin }) => {
   );
 };
 
-const PhotoGallery = ({ userId }) => {
-  const [photos, setPhotos] = useState([]);
+const PhotoGallery = ({ userId }: { userId: string }) => {
+  const [photos, setPhotos] = useState<any[]>([]);
   const [selectedMonth, setSelectedMonth] = useState(0);
   const [uploading, setUploading] = useState(false);
 
@@ -77,8 +77,8 @@ const PhotoGallery = ({ userId }) => {
     if (data) setPhotos(data);
   };
 
-  const handlePhotoUpload = async (e) => {
-    const file = e.target.files[0];
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
     if (!file) return;
     setUploading(true);
 
@@ -98,7 +98,7 @@ const PhotoGallery = ({ userId }) => {
     setUploading(false);
   };
 
-  const removePhoto = async (photoId, photoUrl) => {
+  const removePhoto = async (photoId: number, photoUrl: string) => {
     const fileName = photoUrl.split('/photos/')[1];
     await supabase.storage.from('photos').remove([fileName]);
     await supabase.from('photos').delete().eq('id', photoId);
@@ -114,7 +114,7 @@ const PhotoGallery = ({ userId }) => {
             <select value={selectedMonth} onChange={(e) => setSelectedMonth(Number(e.target.value))} className="p-2 border rounded-md">
               {months.map((month, index) => <option key={index} value={index}>{month}</option>)}
             </select>
-            <Button onClick={() => document.getElementById('photo-upload').click()} disabled={uploading}>
+            <Button onClick={() => document.getElementById('photo-upload')?.click()} disabled={uploading}>
               <Camera className="mr-2 h-4 w-4" /> {uploading ? 'Subiendo...' : 'Add Photo'}
             </Button>
             <input id="photo-upload" type="file" accept="image/*" onChange={handlePhotoUpload} className="hidden" />
@@ -137,8 +137,8 @@ const PhotoGallery = ({ userId }) => {
 };
 
 const BabyChecklistApp = () => {
-  const [user, setUser] = useState(null);
-  const [checkedItems, setCheckedItems] = useState({});
+  const [user, setUser] = useState<any>(null);
+  const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>({});
   const [searchTerm, setSearchTerm] = useState('');
   const [activeCategory, setActiveCategory] = useState('all');
   const [loading, setLoading] = useState(true);
@@ -168,16 +168,16 @@ const BabyChecklistApp = () => {
     return () => subscription.unsubscribe();
   }, []);
 
-  const loadChecklist = async (userId) => {
+  const loadChecklist = async (userId: string) => {
     const { data } = await supabase.from('checklist_items').select('*').eq('user_id', userId);
     if (data) {
-      const checked = {};
-      data.forEach(item => { if (item.is_checked) checked[item.item_name] = true; });
+      const checked: Record<string, boolean> = {};
+      data.forEach((item: any) => { if (item.is_checked) checked[item.item_name] = true; });
       setCheckedItems(checked);
     }
   };
 
-  const handleCheck = async (item) => {
+  const handleCheck = async (item: string) => {
     const newValue = !checkedItems[item];
     setCheckedItems(prev => ({ ...prev, [item]: newValue }));
 
@@ -196,7 +196,7 @@ const BabyChecklistApp = () => {
     setCheckedItems({});
   };
 
-  const filteredCategories = Object.entries(categories).reduce((acc, [category, items]) => {
+  const filteredCategories = Object.entries(categories).reduce((acc: Record<string, string[]>, [category, items]) => {
     const filteredItems = items.filter(item => item.toLowerCase().includes(searchTerm.toLowerCase()));
     if (filteredItems.length > 0) acc[category] = filteredItems;
     return acc;
