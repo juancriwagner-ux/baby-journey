@@ -70,7 +70,7 @@ export default function LandingPage() {
         {/* ─── Portada ───────────────────────────────────────────────────── */}
         <section className="mx-auto max-w-3xl px-5 py-16 text-center sm:py-24">
           <Logo className="mx-auto size-14" />
-          <h1 className="mt-6 text-balance text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">
+          <h1 className="mt-6 text-balance font-serif text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">
             Todo lo que necesitas para tu primer bebé
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
@@ -95,7 +95,7 @@ export default function LandingPage() {
         {/* ─── Qué hace ──────────────────────────────────────────────────── */}
         <section className="border-t border-border bg-card/40">
           <div className="mx-auto max-w-5xl px-5 py-16 sm:py-20">
-            <h2 className="text-balance text-center text-2xl font-semibold tracking-tight sm:text-3xl">
+            <h2 className="text-balance text-center font-serif text-2xl font-semibold tracking-tight sm:text-3xl">
               Lo que resuelve
             </h2>
             <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -112,7 +112,7 @@ export default function LandingPage() {
 
         {/* ─── Cómo funciona ─────────────────────────────────────────────── */}
         <section className="mx-auto max-w-3xl px-5 py-16 sm:py-20">
-          <h2 className="text-balance text-center text-2xl font-semibold tracking-tight sm:text-3xl">
+          <h2 className="text-balance text-center font-serif text-2xl font-semibold tracking-tight sm:text-3xl">
             Cómo funciona
           </h2>
           <ol className="mt-10 space-y-6">
@@ -138,7 +138,7 @@ export default function LandingPage() {
         {/* ─── Cierre ────────────────────────────────────────────────────── */}
         <section className="border-t border-border bg-gradient-to-b from-primary/8 to-transparent">
           <div className="mx-auto max-w-2xl px-5 py-16 text-center sm:py-20">
-            <h2 className="text-balance text-2xl font-semibold tracking-tight sm:text-3xl">
+            <h2 className="text-balance font-serif text-2xl font-semibold tracking-tight sm:text-3xl">
               El primer año pasa muy rápido
             </h2>
             <p className="mt-3 text-pretty leading-relaxed text-muted-foreground">

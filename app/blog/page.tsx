@@ -37,7 +37,7 @@ export default async function BlogIndexPage() {
       </header>
 
       <main className="mx-auto max-w-3xl px-5 py-10">
-        <h1 className="text-3xl font-semibold tracking-tight">Blog</h1>
+        <h1 className="font-serif text-3xl font-semibold tracking-tight">Blog</h1>
         <p className="mt-3 leading-relaxed text-muted-foreground">
           Lo que nos habría gustado saber antes de ser padres.
         </p>

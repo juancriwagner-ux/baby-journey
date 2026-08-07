@@ -5,12 +5,12 @@ import { SpeedInsights } from '@vercel/speed-insights/next';
 import { SITE, appJsonLd } from '@/lib/seo';
 import './globals.css';
 
-const sans = Inter({ variable: '--font-sans', subsets: ['latin'], display: 'swap' });
+const sans = Inter({ variable: '--font-body', subsets: ['latin'], display: 'swap' });
 
 // Una serif con carácter para los títulos y el álbum. Evita el look de
 // plantilla genérica que da usar una sola sans para todo.
 const serif = Fraunces({
-  variable: '--font-serif',
+  variable: '--font-display',
   subsets: ['latin'],
   display: 'swap',
   axes: ['SOFT', 'WONK'],

@@ -92,7 +92,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
         <article className="mt-6">
           <p className="text-xs font-medium text-primary">{post.category}</p>
-          <h1 className="mt-2 text-balance text-3xl font-semibold leading-tight tracking-tight">{post.title}</h1>
+          <h1 className="mt-2 text-balance font-serif text-3xl font-semibold leading-tight tracking-tight">{post.title}</h1>
           <p className="mt-2 text-sm text-muted-foreground">{formatDate(post.created_at.slice(0, 10))}</p>
 
           <div className="mt-8 space-y-4">

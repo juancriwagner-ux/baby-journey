@@ -100,7 +100,7 @@ export default async function ListaEsencialesPage() {
 
       <main className="mx-auto max-w-3xl px-5 py-10">
         <article>
-          <h1 className="text-balance text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
+          <h1 className="text-balance font-serif text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
             Lista de esenciales para el bebé
           </h1>
           <p className="mt-4 text-pretty leading-relaxed text-muted-foreground">
