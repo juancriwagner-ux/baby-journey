@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
 import { RefreshCw, Users, Activity, BarChart2, Zap, ArrowLeft, TrendingUp } from 'lucide-react';
@@ -131,7 +132,7 @@ export default function AnalyticsDashboard() {
       <div className="bg-white rounded-3xl p-8 shadow-xl border border-red-100 max-w-sm text-center">
         <div className="text-4xl mb-4">⛔</div>
         <p className="text-gray-700 font-medium mb-4">{error}</p>
-        <a href="/" className="text-rose-400 text-sm font-semibold hover:underline">← Volver a la app</a>
+        <Link href="/" className="text-rose-400 text-sm font-semibold hover:underline">← Volver a la app</Link>
       </div>
     </div>
   );
@@ -153,9 +154,9 @@ export default function AnalyticsDashboard() {
       <div className="bg-white border-b border-pink-100 shadow-sm sticky top-0 z-10">
         <div className="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <a href="/" className="flex items-center gap-1.5 text-xs text-gray-500 hover:text-rose-400 transition-colors bg-gray-50 px-3 py-1.5 rounded-xl border border-gray-200 hover:border-rose-200">
+            <Link href="/" className="flex items-center gap-1.5 text-xs text-gray-500 hover:text-rose-400 transition-colors bg-gray-50 px-3 py-1.5 rounded-xl border border-gray-200 hover:border-rose-200">
               <ArrowLeft className="h-3.5 w-3.5" /> App
-            </a>
+            </Link>
             <div className="flex items-center gap-2">
               <BarChart2 className="h-5 w-5 text-rose-400" />
               <div>
