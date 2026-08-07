@@ -221,18 +221,3 @@ export interface BlogPost {
   image_url: string | null;
   created_at: string;
 }
-
-/**
- * Tipado mínimo para `createClient<Database>()`. No describe cada relación —
- * las consultas se tipan en la capa de datos (`lib/data/*`), que es donde
- * realmente importa.
- */
-export interface Database {
-  public: {
-    Tables: Record<string, { Row: Record<string, unknown>; Insert: Record<string, unknown>; Update: Record<string, unknown> }>;
-    Views: Record<string, never>;
-    Functions: Record<string, never>;
-    Enums: Record<string, never>;
-    CompositeTypes: Record<string, never>;
-  };
-}

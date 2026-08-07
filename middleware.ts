@@ -2,7 +2,10 @@ import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
 /** Rutas que exigen sesión iniciada. */
-const PROTECTED = ['/inicio', '/lista', '/salud', '/fotos', '/album', '/ajustes', '/admin'];
+const PROTECTED = [
+  '/inicio', '/lista', '/salud', '/fotos', '/album',
+  '/ajustes', '/admin', '/bienvenida', '/premium',
+];
 
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
