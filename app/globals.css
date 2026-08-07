@@ -159,8 +159,10 @@
   --ring: oklch(0.63 0.145 32 / 0.45);
 
   /* Paleta de gráficos: legible en claro y oscuro, distinguible sin color */
-  --chart-1: oklch(0.63 0.145 32);
-  --chart-2: oklch(0.62 0.09 175);
+  /* Validados con scripts/validate_palette.js contra el fondo claro:
+     luminosidad, croma, separación en daltonismo y contraste. No cambiar a ojo. */
+  --chart-1: oklch(0.63 0.145 32);   /* #d2634e — peso */
+  --chart-2: oklch(0.6 0.13 178);    /* #009880 — talla */
   --chart-3: oklch(0.58 0.11 265);
   --chart-4: oklch(0.72 0.13 75);
   --chart-5: oklch(0.6 0.12 330);
@@ -201,8 +203,11 @@
   --input: oklch(1 0 0 / 16%);
   --ring: oklch(0.72 0.135 35 / 0.5);
 
-  --chart-1: oklch(0.72 0.135 35);
-  --chart-2: oklch(0.72 0.1 175);
+  /* La banda de luminosidad en modo oscuro es 0.48–0.67: más baja de lo que
+     sugiere la intuición. Estos pasos se eligieron con el validador, no se
+     obtuvieron aclarando los del modo claro. */
+  --chart-1: oklch(0.62 0.15 35);    /* #d05f43 — peso */
+  --chart-2: oklch(0.6 0.14 178);    /* #009a80 — talla */
   --chart-3: oklch(0.7 0.11 265);
   --chart-4: oklch(0.8 0.12 75);
   --chart-5: oklch(0.72 0.12 330);
