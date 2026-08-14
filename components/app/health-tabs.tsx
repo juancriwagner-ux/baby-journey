@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useOptimistic, useState, useTransition } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Check, Loader2, Plus, Ruler, Stethoscope, Syringe, Trash2, Trophy, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -297,8 +297,34 @@ function VaccinesPanel({
 }) {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState('');
-  const router = useRouter();
-  const applied = new Map(vaccinations.filter((v) => v.schedule_id).map((v) => [v.schedule_id!, v]));
+
+  // useOptimistic hace que el check responda al instante en vez de esperar
+  // el round-trip al servidor. Si la escritura falla, React revierte solo
+  // porque revalidatePath nunca corrió y las props no cambiaron.
+  const [optimisticVaccinations, applyOptimistic] = useOptimistic(
+    vaccinations,
+    (state: Vaccination[], action: { row: VaccineScheduleRow; applied: boolean }) =>
+      action.applied
+        ? [
+            ...state,
+            {
+              id: `optimistic-${action.row.id}`,
+              family_id: '',
+              child_id: child.id,
+              schedule_id: action.row.id,
+              vaccine: action.row.vaccine,
+              dose_label: action.row.dose_label,
+              applied_at: todayIso(),
+              lot: null,
+              place: null,
+              notes: null,
+              created_at: new Date().toISOString(),
+            } satisfies Vaccination,
+          ]
+        : state.filter((v) => v.schedule_id !== action.row.id),
+  );
+
+  const applied = new Map(optimisticVaccinations.filter((v) => v.schedule_id).map((v) => [v.schedule_id!, v]));
   const months = ageInMonths(child.birth_date);
 
   const byAge = schedule.reduce<Map<number, VaccineScheduleRow[]>>((acc, row) => {
@@ -341,6 +367,7 @@ function VaccinesPanel({
                       disabled={pending}
                       onClick={() =>
                         startTransition(async () => {
+                          applyOptimistic({ row, applied: !record });
                           const result = record
                             ? await undoVaccination(child.id, row.id)
                             : await recordVaccination(child.id, {
@@ -349,7 +376,7 @@ function VaccinesPanel({
                                 doseLabel: row.dose_label,
                                 appliedAt: todayIso(),
                               });
-                          if (result.ok) { setError(''); router.refresh(); }
+                          if (result.ok) setError('');
                           else setError(result.error);
                         })
                       }
@@ -393,8 +420,29 @@ function MilestonesPanel({
 }) {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState('');
-  const router = useRouter();
-  const achieved = new Map(milestones.filter((m) => m.catalog_id).map((m) => [m.catalog_id!, m]));
+
+  const [optimisticMilestones, applyOptimistic] = useOptimistic(
+    milestones,
+    (state: Milestone[], action: { item: MilestoneCatalogItem; achieved: boolean }) =>
+      action.achieved
+        ? [
+            ...state,
+            {
+              id: `optimistic-${action.item.id}`,
+              family_id: '',
+              child_id: child.id,
+              catalog_id: action.item.id,
+              name: action.item.name,
+              achieved_at: todayIso(),
+              note: null,
+              photo_id: null,
+              created_at: new Date().toISOString(),
+            } satisfies Milestone,
+          ]
+        : state.filter((m) => m.catalog_id !== action.item.id),
+  );
+
+  const achieved = new Map(optimisticMilestones.filter((m) => m.catalog_id).map((m) => [m.catalog_id!, m]));
 
   return (
     <div className="space-y-4">
@@ -417,10 +465,11 @@ function MilestonesPanel({
                 disabled={pending}
                 onClick={() =>
                   startTransition(async () => {
+                    applyOptimistic({ item, achieved: !record });
                     const result = record
                       ? await undoMilestone(child.id, item.id)
                       : await recordMilestone(child.id, { catalogId: item.id, name: item.name, achievedAt: todayIso() });
-                    if (result.ok) { setError(''); router.refresh(); }
+                    if (result.ok) setError('');
                     else setError(result.error);
                   })
                 }
