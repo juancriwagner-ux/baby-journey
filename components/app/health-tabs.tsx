@@ -296,6 +296,7 @@ function VaccinesPanel({
   vaccinations: Vaccination[];
 }) {
   const [pending, startTransition] = useTransition();
+  const [error, setError] = useState('');
   const router = useRouter();
   const applied = new Map(vaccinations.filter((v) => v.schedule_id).map((v) => [v.schedule_id!, v]));
   const months = ageInMonths(child.birth_date);
@@ -313,6 +314,8 @@ function VaccinesPanel({
         Este calendario es referencial y sigue el esquema oficial del país de tu cuenta.
         Confirma siempre las fechas y las dosis con tu pediatra o el centro de salud.
       </p>
+
+      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
 
       {[...byAge.entries()].map(([age, rows]) => {
         const due = age <= months;
@@ -338,14 +341,16 @@ function VaccinesPanel({
                       disabled={pending}
                       onClick={() =>
                         startTransition(async () => {
-                          if (record) await undoVaccination(child.id, row.id);
-                          else await recordVaccination(child.id, {
-                            scheduleId: row.id,
-                            vaccine: row.vaccine,
-                            doseLabel: row.dose_label,
-                            appliedAt: todayIso(),
-                          });
-                          router.refresh();
+                          const result = record
+                            ? await undoVaccination(child.id, row.id)
+                            : await recordVaccination(child.id, {
+                                scheduleId: row.id,
+                                vaccine: row.vaccine,
+                                doseLabel: row.dose_label,
+                                appliedAt: todayIso(),
+                              });
+                          if (result.ok) { setError(''); router.refresh(); }
+                          else setError(result.error);
                         })
                       }
                       className={cn(
@@ -387,6 +392,7 @@ function MilestonesPanel({
   milestones: Milestone[];
 }) {
   const [pending, startTransition] = useTransition();
+  const [error, setError] = useState('');
   const router = useRouter();
   const achieved = new Map(milestones.filter((m) => m.catalog_id).map((m) => [m.catalog_id!, m]));
 
@@ -396,6 +402,8 @@ function MilestonesPanel({
         Cada bebé lleva su propio ritmo y los rangos son amplios. Esto es para
         celebrar y recordar, no para comparar. Si algo te preocupa, coméntalo en el próximo control.
       </p>
+
+      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
 
       <ul className="space-y-2">
         {catalog.map((item) => {
@@ -409,9 +417,11 @@ function MilestonesPanel({
                 disabled={pending}
                 onClick={() =>
                   startTransition(async () => {
-                    if (record) await undoMilestone(child.id, item.id);
-                    else await recordMilestone(child.id, { catalogId: item.id, name: item.name, achievedAt: todayIso() });
-                    router.refresh();
+                    const result = record
+                      ? await undoMilestone(child.id, item.id)
+                      : await recordMilestone(child.id, { catalogId: item.id, name: item.name, achievedAt: todayIso() });
+                    if (result.ok) { setError(''); router.refresh(); }
+                    else setError(result.error);
                   })
                 }
                 className={cn(

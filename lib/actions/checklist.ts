@@ -24,17 +24,31 @@ export async function toggleChecklistItem(
   if (!ctx) return { ok: false, error: 'Tu sesión expiró. Vuelve a entrar.' };
 
   const supabase = await createClient();
-  const { error } = await supabase.from('checklist_items').upsert(
-    {
-      family_id: ctx.family.id,
-      user_id: ctx.userId,
-      child_id: childId ?? null,
-      item_name: itemName.slice(0, 200),
-      category: category.slice(0, 80),
-      is_checked: checked,
-    },
-    { onConflict: 'family_id,child_id,item_name' },
-  );
+  const name = itemName.slice(0, 200);
+  const child = childId ?? null;
+
+  // No usamos upsert(onConflict) aquí a propósito: el índice único de esta
+  // tabla es sobre COALESCE(child_id, ...), una expresión, y Postgres no
+  // puede resolver un ON CONFLICT(columnas) contra un índice de expresión.
+  // Buscar y luego insertar/actualizar es inmune a ese problema.
+  let existingQuery = supabase
+    .from('checklist_items')
+    .select('id')
+    .eq('family_id', ctx.family.id)
+    .eq('item_name', name);
+  existingQuery = child ? existingQuery.eq('child_id', child) : existingQuery.is('child_id', null);
+  const { data: existing } = await existingQuery.maybeSingle();
+
+  const { error } = existing
+    ? await supabase.from('checklist_items').update({ is_checked: checked }).eq('id', existing.id)
+    : await supabase.from('checklist_items').insert({
+        family_id: ctx.family.id,
+        user_id: ctx.userId,
+        child_id: child,
+        item_name: name,
+        category: category.slice(0, 80),
+        is_checked: checked,
+      });
 
   if (error) return { ok: false, error: 'No pudimos guardar el cambio.' };
 
@@ -59,17 +73,28 @@ export async function addCustomItem(formData: FormData): Promise<ActionResult> {
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
 
   const supabase = await createClient();
-  const { error } = await supabase.from('checklist_items').upsert(
-    {
-      family_id: ctx.family.id,
-      user_id: ctx.userId,
-      item_name: parsed.data.name,
-      category: parsed.data.category,
-      is_checked: false,
-      is_custom: true,
-    },
-    { onConflict: 'family_id,child_id,item_name' },
-  );
+
+  const { data: existing } = await supabase
+    .from('checklist_items')
+    .select('id')
+    .eq('family_id', ctx.family.id)
+    .is('child_id', null)
+    .eq('item_name', parsed.data.name)
+    .maybeSingle();
+
+  const { error } = existing
+    ? await supabase
+        .from('checklist_items')
+        .update({ category: parsed.data.category, is_checked: false, is_custom: true })
+        .eq('id', existing.id)
+    : await supabase.from('checklist_items').insert({
+        family_id: ctx.family.id,
+        user_id: ctx.userId,
+        item_name: parsed.data.name,
+        category: parsed.data.category,
+        is_checked: false,
+        is_custom: true,
+      });
 
   if (error) return { ok: false, error: 'No pudimos agregar el ítem.' };
 
