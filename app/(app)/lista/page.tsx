@@ -1,7 +1,8 @@
 import { redirect } from 'next/navigation';
 import type { Metadata } from 'next';
-import { Checklist, buildRows } from '@/components/app/checklist';
+import { Checklist } from '@/components/app/checklist';
 import { AiChecklistButton } from '@/components/app/ai-checklist-button';
+import { buildRows } from '@/lib/checklist-rows';
 import { getFamilyContext } from '@/lib/data/family';
 import { createClient } from '@/lib/supabase/server';
 import type { ChecklistItem, EssentialCatalogItem } from '@/lib/types/database';
