@@ -1,19 +1,19 @@
 import type { Metadata, Viewport } from 'next';
-import { Fraunces, Inter } from 'next/font/google';
+import { Archivo, Newsreader } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { SITE, appJsonLd } from '@/lib/seo';
 import './globals.css';
 
-const sans = Inter({ variable: '--font-body', subsets: ['latin'], display: 'swap' });
+const sans = Archivo({ variable: '--font-body', subsets: ['latin'], display: 'swap' });
 
-// Una serif con carácter para los títulos y el álbum. Evita el look de
-// plantilla genérica que da usar una sola sans para todo.
-const serif = Fraunces({
+// Una serif editorial para títulos y el álbum: tinta y papel, no la pareja
+// Inter+Fraunces que repite cualquier sitio hecho con IA.
+const serif = Newsreader({
   variable: '--font-display',
   subsets: ['latin'],
+  style: ['normal', 'italic'],
   display: 'swap',
-  axes: ['SOFT', 'WONK'],
 });
 
 export const metadata: Metadata = {
@@ -32,8 +32,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#fdfbf7' },
-    { media: '(prefers-color-scheme: dark)', color: '#18130e' },
+    { media: '(prefers-color-scheme: light)', color: '#f9f4ee' },
+    { media: '(prefers-color-scheme: dark)', color: '#120c09' },
   ],
   width: 'device-width',
   initialScale: 1,
