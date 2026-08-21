@@ -15,7 +15,7 @@ export default function EntrarPage() {
     <main className="flex min-h-dvh flex-col items-center justify-center gap-8 px-6 py-12">
       <Link href="/" className="flex flex-col items-center gap-3">
         <Logo className="size-14" />
-        <span className="text-2xl font-semibold tracking-tight">Primerizos</span>
+        <span className="font-serif text-2xl font-medium tracking-tight">Primerizos</span>
       </Link>
 
       <div className="text-center">

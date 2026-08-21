@@ -1,8 +1,9 @@
 import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import type { Metadata } from 'next';
+import { ChildSwitcher } from '@/components/app/child-switcher';
 import { HealthTabs } from '@/components/app/health-tabs';
-import { getFamilyContext } from '@/lib/data/family';
+import { getActiveChild, getFamilyContext } from '@/lib/data/family';
 import { createClient } from '@/lib/supabase/server';
 import type {
   DoctorVisit, Measurement, Milestone, MilestoneCatalogItem, Vaccination, VaccineScheduleRow,
@@ -13,12 +14,17 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-export default async function SaludPage() {
+export default async function SaludPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ child?: string; tab?: string }>;
+}) {
   const ctx = await getFamilyContext();
   if (!ctx) redirect('/entrar');
   if (ctx.children.length === 0) redirect('/bienvenida');
 
-  const child = ctx.children[0];
+  const { child: childId, tab } = await searchParams;
+  const child = (await getActiveChild(ctx, childId)) ?? ctx.children[0];
   const supabase = await createClient();
   const scheduleKey =
     ctx.family.country_code === 'CL' ? 'CL' : ctx.family.country_code === 'ES' ? 'ES' : 'generic';
@@ -35,6 +41,13 @@ export default async function SaludPage() {
 
   return (
     <div className="space-y-5">
+      <ChildSwitcher
+        childrenList={ctx.children}
+        activeId={child.id}
+        basePath="/salud"
+        extraParams={tab ? { tab } : undefined}
+      />
+
       <header className="space-y-1">
         <h1 className="text-2xl font-semibold tracking-tight">Salud de {child.name}</h1>
         <p className="text-sm text-muted-foreground">

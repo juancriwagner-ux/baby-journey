@@ -5,11 +5,13 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Check, Loader2, Plus, Ruler, Stethoscope, Syringe, Trash2, Trophy, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useToast } from '@/components/ui/toast';
 import { GrowthChart } from '@/components/app/growth-chart';
 import {
   deleteMeasurement, deleteVisit, recordMilestone, recordVaccination,
   saveMeasurement, saveVisit, undoMilestone, undoVaccination,
 } from '@/lib/actions/health';
+import type { ActionResult } from '@/lib/actions/children';
 import { ageInMonths, formatPercentile, percentile } from '@/lib/growth/percentiles';
 import { describeAge, formatDate, formatDateShort, todayIso } from '@/lib/format';
 import type {
@@ -359,7 +361,7 @@ function VaccinesPanel({
               {rows.map((row, i) => {
                 const record = applied.get(row.id);
                 return (
-                  <li key={row.id} className={cn('flex items-start gap-3 p-3.5', i > 0 && 'border-t border-border')}>
+                  <li key={row.id} className={cn(i > 0 && 'border-t border-border')}>
                     <button
                       role="checkbox"
                       aria-checked={!!record}
@@ -380,24 +382,29 @@ function VaccinesPanel({
                           else setError(result.error);
                         })
                       }
-                      className={cn(
-                        'mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-lg border-2 transition-colors',
-                        record ? 'border-primary bg-primary text-primary-foreground' : 'border-border hover:border-primary/50',
-                      )}
+                      className="flex w-full items-start gap-3 p-3.5 text-left transition-colors hover:bg-muted/40"
                     >
-                      {record && <Check className="size-4" strokeWidth={3} />}
-                    </button>
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          'mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-lg border-2 transition-colors',
+                          record ? 'border-primary bg-primary text-primary-foreground' : 'border-border',
+                        )}
+                      >
+                        {record && <Check className="size-4" strokeWidth={3} />}
+                      </span>
 
-                    <div className="min-w-0 flex-1">
-                      <p className={cn('text-sm font-medium', record && 'text-muted-foreground')}>
-                        {row.vaccine}
-                        {row.dose_label && <span className="font-normal text-muted-foreground"> · {row.dose_label}</span>}
-                      </p>
-                      {row.protects && <p className="mt-0.5 text-xs text-muted-foreground">Protege contra {row.protects.toLowerCase()}</p>}
-                      {record?.applied_at && (
-                        <p className="mt-1 text-xs text-primary">Aplicada el {formatDateShort(record.applied_at)}</p>
-                      )}
-                    </div>
+                      <span className="min-w-0 flex-1">
+                        <span className={cn('block text-sm font-medium', record && 'text-muted-foreground')}>
+                          {row.vaccine}
+                          {row.dose_label && <span className="font-normal text-muted-foreground"> · {row.dose_label}</span>}
+                        </span>
+                        {row.protects && <span className="mt-0.5 block text-xs text-muted-foreground">Protege contra {row.protects.toLowerCase()}</span>}
+                        {record?.applied_at && (
+                          <span className="mt-1 block text-xs text-primary">Aplicada el {formatDateShort(record.applied_at)}</span>
+                        )}
+                      </span>
+                    </button>
                   </li>
                 );
               })}
@@ -457,7 +464,7 @@ function MilestonesPanel({
         {catalog.map((item) => {
           const record = achieved.get(item.id);
           return (
-            <li key={item.id} className="flex items-start gap-3 rounded-2xl border border-border bg-card p-3.5">
+            <li key={item.id} className="overflow-hidden rounded-2xl border border-border bg-card">
               <button
                 role="checkbox"
                 aria-checked={!!record}
@@ -473,29 +480,34 @@ function MilestonesPanel({
                     else setError(result.error);
                   })
                 }
-                className={cn(
-                  'mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-lg border-2 transition-colors',
-                  record ? 'border-primary bg-primary text-primary-foreground' : 'border-border hover:border-primary/50',
-                )}
+                className="flex w-full items-start gap-3 p-3.5 text-left transition-colors hover:bg-muted/40"
               >
-                {record && <Check className="size-4" strokeWidth={3} />}
-              </button>
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-lg border-2 transition-colors',
+                    record ? 'border-primary bg-primary text-primary-foreground' : 'border-border',
+                  )}
+                >
+                  {record && <Check className="size-4" strokeWidth={3} />}
+                </span>
 
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium">
-                  <span aria-hidden="true" className="mr-1.5">{item.emoji}</span>
-                  {item.name}
-                </p>
-                <p className="mt-0.5 text-xs text-muted-foreground">
-                  Suele pasar entre los {item.range_label}
-                </p>
-                {record && (
-                  <p className="mt-1 text-xs text-primary">
-                    Lo logró el {formatDateShort(record.achieved_at)} ·{' '}
-                    {describeAge(child.birth_date, new Date(`${record.achieved_at}T12:00:00`))}
-                  </p>
-                )}
-              </div>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-medium">
+                    <span aria-hidden="true" className="mr-1.5">{item.emoji}</span>
+                    {item.name}
+                  </span>
+                  <span className="mt-0.5 block text-xs text-muted-foreground">
+                    Suele pasar entre los {item.range_label}
+                  </span>
+                  {record && (
+                    <span className="mt-1 block text-xs text-primary">
+                      Lo logró el {formatDateShort(record.achieved_at)} ·{' '}
+                      {describeAge(child.birth_date, new Date(`${record.achieved_at}T12:00:00`))}
+                    </span>
+                  )}
+                </span>
+              </button>
             </li>
           );
         })}
@@ -532,16 +544,23 @@ function EmptyState({ text }: { text: string }) {
   );
 }
 
-function DeleteButton({ onDelete, label }: { onDelete: () => Promise<unknown>; label: string }) {
+function DeleteButton({ onDelete, label }: { onDelete: () => Promise<ActionResult>; label: string }) {
   const [pending, startTransition] = useTransition();
   const [confirming, setConfirming] = useState(false);
   const router = useRouter();
+  const toast = useToast();
 
   if (confirming) {
     return (
       <span className="flex shrink-0 items-center gap-1">
         <button
-          onClick={() => startTransition(async () => { await onDelete(); router.refresh(); })}
+          onClick={() =>
+            startTransition(async () => {
+              const result = await onDelete();
+              if (result.ok) { toast('Eliminado'); router.refresh(); }
+              else toast(result.error, 'destructive');
+            })
+          }
           disabled={pending}
           className="rounded-lg bg-destructive px-2 py-1 text-xs font-medium text-white"
         >

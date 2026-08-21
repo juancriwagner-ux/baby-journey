@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { Camera, Download, Loader2, Sparkles, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
+import { useToast } from '@/components/ui/toast';
 import { createClient } from '@/lib/supabase/client';
 import { deletePhoto, registerPhoto } from '@/lib/actions/photos';
 import { monthLabel } from '@/lib/format';
@@ -137,6 +138,7 @@ function MonthSlot({
   const inputRef = useRef<HTMLInputElement>(null);
   const [pending, startTransition] = useTransition();
   const router = useRouter();
+  const toast = useToast();
 
   return (
     <div className="space-y-1.5">
@@ -153,7 +155,11 @@ function MonthSlot({
             />
             <button
               onClick={() =>
-                startTransition(async () => { await deletePhoto(photo.id); router.refresh(); })
+                startTransition(async () => {
+                  const result = await deletePhoto(photo.id);
+                  if (result.ok) { toast('Foto eliminada'); router.refresh(); }
+                  else toast(result.error, 'destructive');
+                })
               }
               disabled={pending}
               aria-label={`Eliminar la foto de ${monthLabel(month)}`}
@@ -247,7 +253,14 @@ function ExportActions({
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
 
-      ctx.fillStyle = '#fdfbf7';
+      // Toma las fuentes ya cargadas por next/font (las variables viven en
+      // <body>) en vez de hardcodear nombres: así el collage sigue la
+      // identidad de marca sin duplicarla.
+      const root = getComputedStyle(document.body);
+      const displayFont = root.getPropertyValue('--font-display').trim() || 'Georgia, serif';
+      const bodyFont = root.getPropertyValue('--font-body').trim() || 'ui-sans-serif, sans-serif';
+
+      ctx.fillStyle = '#f9f4ee';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       const withPhotos = slots.filter((s) => s.photo?.displayUrl);
@@ -289,12 +302,12 @@ function ExportActions({
         }),
       );
 
-      ctx.fillStyle = '#3a2f26';
-      ctx.font = '700 40px Georgia, serif';
+      ctx.fillStyle = '#15100e';
+      ctx.font = `500 40px ${displayFont}`;
       ctx.textAlign = 'center';
       ctx.fillText(`El primer año de ${childName}`, SIZE / 2, SIZE + 55);
-      ctx.fillStyle = '#8a7a6d';
-      ctx.font = '400 22px system-ui, sans-serif';
+      ctx.fillStyle = '#57514d';
+      ctx.font = `400 22px ${bodyFont}`;
       ctx.fillText('primerizos.app', SIZE / 2, SIZE + 92);
 
       canvas.toBlob((blob) => {

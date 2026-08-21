@@ -1,7 +1,8 @@
 import { redirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import { AlbumGrid } from '@/components/app/album-grid';
-import { getFamilyContext } from '@/lib/data/family';
+import { ChildSwitcher } from '@/components/app/child-switcher';
+import { getActiveChild, getFamilyContext } from '@/lib/data/family';
 import { createClient } from '@/lib/supabase/server';
 import { albumSlots, withSignedUrls } from '@/lib/data/photos';
 import type { Photo } from '@/lib/types/database';
@@ -11,12 +12,17 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-export default async function AlbumPage() {
+export default async function AlbumPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ child?: string }>;
+}) {
   const ctx = await getFamilyContext();
   if (!ctx) redirect('/entrar');
   if (ctx.children.length === 0) redirect('/bienvenida');
 
-  const child = ctx.children[0];
+  const { child: childId } = await searchParams;
+  const child = (await getActiveChild(ctx, childId)) ?? ctx.children[0];
   const supabase = await createClient();
 
   const { data } = await supabase
@@ -29,6 +35,8 @@ export default async function AlbumPage() {
 
   return (
     <div className="space-y-5">
+      <ChildSwitcher childrenList={ctx.children} activeId={child.id} basePath="/album" />
+
       <header className="space-y-1">
         <h1 className="text-2xl font-semibold tracking-tight">El álbum de {child.name}</h1>
         <p className="text-sm text-muted-foreground">

@@ -2,7 +2,8 @@ import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { Camera, CalendarCheck, ChevronRight, ListChecks, Ruler, Syringe } from 'lucide-react';
-import { getFamilyContext } from '@/lib/data/family';
+import { ChildSwitcher } from '@/components/app/child-switcher';
+import { getActiveChild, getFamilyContext } from '@/lib/data/family';
 import { createClient } from '@/lib/supabase/server';
 import { ageInMonths, formatPercentile, percentile } from '@/lib/growth/percentiles';
 import { describeAge, formatDate } from '@/lib/format';
@@ -13,12 +14,17 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-export default async function InicioPage() {
+export default async function InicioPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ child?: string }>;
+}) {
   const ctx = await getFamilyContext();
   if (!ctx) redirect('/entrar');
   if (ctx.children.length === 0) redirect('/bienvenida');
 
-  const child = ctx.children[0];
+  const { child: childId } = await searchParams;
+  const child = (await getActiveChild(ctx, childId)) ?? ctx.children[0];
   const supabase = await createClient();
   const months = ageInMonths(child.birth_date);
   const currentMonth = Math.max(0, Math.min(12, Math.floor(months)));
@@ -54,6 +60,8 @@ export default async function InicioPage() {
 
   return (
     <div className="space-y-6">
+      <ChildSwitcher childrenList={ctx.children} activeId={child.id} basePath="/inicio" />
+
       {/* ─── Encabezado del peque ─────────────────────────────────────────── */}
       <section className="rounded-2xl bg-gradient-to-br from-primary/12 to-accent/40 p-5">
         <div className="flex items-center gap-4">

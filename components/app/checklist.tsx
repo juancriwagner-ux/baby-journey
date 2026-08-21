@@ -4,6 +4,7 @@ import { useMemo, useOptimistic, useState, useTransition } from 'react';
 import { Check, Plus, Search, Trash2 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { useToast } from '@/components/ui/toast';
 import { addCustomItem, removeCustomItem, toggleChecklistItem } from '@/lib/actions/checklist';
 import { type ChecklistRow } from '@/lib/checklist-rows';
 import type { Phase, Priority } from '@/lib/types/database';
@@ -169,39 +170,48 @@ export function Checklist({ items }: { items: ChecklistRow[] }) {
               <ul className="overflow-hidden rounded-2xl border border-border bg-card">
                 {rows.map((item, i) => (
                   <li key={item.key} className={cn(i > 0 && 'border-t border-border')}>
-                    <div className="flex items-start gap-3 p-3.5">
+                    <div className="flex items-stretch">
                       <button
                         onClick={() => toggle(item)}
                         role="checkbox"
                         aria-checked={item.checked}
                         aria-label={item.name}
-                        className={cn(
-                          'mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-lg border-2 transition-colors',
-                          item.checked
-                            ? 'border-primary bg-primary text-primary-foreground'
-                            : 'border-border hover:border-primary/50',
-                        )}
+                        className="flex flex-1 items-start gap-3 p-3.5 text-left transition-colors hover:bg-muted/40"
                       >
-                        {item.checked && <Check className="size-4" strokeWidth={3} />}
+                        <span
+                          aria-hidden="true"
+                          className={cn(
+                            'mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-lg border-2 transition-colors',
+                            item.checked
+                              ? 'border-primary bg-primary text-primary-foreground'
+                              : 'border-border',
+                          )}
+                        >
+                          {item.checked && <Check className="size-4" strokeWidth={3} />}
+                        </span>
+
+                        <span className="min-w-0 flex-1">
+                          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                            <span className={cn('text-sm', item.checked && 'text-muted-foreground line-through')}>
+                              {item.name}
+                            </span>
+                            {item.priority === 'esencial' && (
+                              <span className={cn('rounded-full px-1.5 py-0.5 text-[10px] font-semibold', PRIORITY_STYLE.esencial)}>
+                                esencial
+                              </span>
+                            )}
+                          </span>
+                          {item.tip && !item.checked && (
+                            <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">{item.tip}</span>
+                          )}
+                        </span>
                       </button>
 
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                          <span className={cn('text-sm', item.checked && 'text-muted-foreground line-through')}>
-                            {item.name}
-                          </span>
-                          {item.priority === 'esencial' && (
-                            <span className={cn('rounded-full px-1.5 py-0.5 text-[10px] font-semibold', PRIORITY_STYLE.esencial)}>
-                              esencial
-                            </span>
-                          )}
-                        </div>
-                        {item.tip && !item.checked && (
-                          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{item.tip}</p>
-                        )}
-                      </div>
-
-                      {item.customId && <DeleteCustom id={item.customId} />}
+                      {item.customId && (
+                        <span className="flex items-center pr-3.5">
+                          <DeleteCustom id={item.customId} />
+                        </span>
+                      )}
                     </div>
                   </li>
                 ))}
@@ -218,9 +228,16 @@ export function Checklist({ items }: { items: ChecklistRow[] }) {
 
 function DeleteCustom({ id }: { id: string }) {
   const [pending, startTransition] = useTransition();
+  const toast = useToast();
   return (
     <button
-      onClick={() => startTransition(() => void removeCustomItem(id))}
+      onClick={() =>
+        startTransition(async () => {
+          const result = await removeCustomItem(id);
+          if (result.ok) toast('Ítem eliminado');
+          else toast(result.error, 'destructive');
+        })
+      }
       disabled={pending}
       aria-label="Eliminar este ítem"
       className="shrink-0 rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"

@@ -32,7 +32,7 @@ export function BottomNav() {
                 aria-current={active ? 'page' : undefined}
                 className={cn(
                   // 56px de alto: el mínimo cómodo para tocar con el pulgar
-                  'flex h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors',
+                  'flex h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-[color,transform] active:scale-90',
                   active ? 'text-primary' : 'text-muted-foreground hover:text-foreground',
                 )}
               >
